@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Base Interna</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial;
+  background: #f5f7fb;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.logo span {
+  color: #3b82f6;
+}
+
+.menu {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.menu button {
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-interno {
+  background: #3b82f6;
+  color: white;
+}
+
+.container {
+  padding: 40px;
+}
+
+.search-box {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  display: flex;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.search-box input {
+  flex: 1;
+  padding: 15px;
+  border-radius: 10px;
+  border: 2px solid #3b82f6;
+}
+
+.search-box button {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: none;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+}
+
+.resultado {
+  margin-top: 30px;
+  display: none;
+}
+
+.tabs {
+  margin-bottom: 15px;
+}
+
+.tab {
+  margin-right: 15px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.active {
+  color: #3b82f6;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.hidden {
+  display: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: white;
+}
+
+.ativo { background: #22c55e; }
+.manutencao { background: #f59e0b; }
+.urgente { background: #ef4444; }
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="logo">Magna<span>Flow</span></div>
+  <div class="menu">
+    <span>Dashboard</span>
+    <span>Catálogo</span>
+    <span>Contato</span>
+    <button class="btn-interno">Interno</button>
+    <span>Sair</span>
+  </div>
+</div>
+
+<div class="container">
+  <h1>Base Interna</h1>
+
+  <div class="search-box">
+    <input type="text" id="cnpj" placeholder="Digite o CNPJ">
+    <button onclick="buscar()">Buscar</button>
+  </div>
+
+  <div class="resultado" id="resultado">
+
+    <div class="tabs">
+      <span class="tab active" onclick="trocarAba(event,'equip')">Equipamentos</span>
+      <span class="tab" onclick="trocarAba(event,'cliente')">Dados do Cliente</span>
+    </div>
+
+    <div id="equip" class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Equipamento</th>
+            <th>Modelo</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </div>
+
+    <div id="cliente" class="card hidden">
+      <p><strong>Nome:</strong> <span id="nome"></span></p>
+      <p><strong>Email:</strong> <span id="email"></span></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+async function buscar() {
+  const cnpj = document.getElementById("cnpj").value;
+
+  try {
+    const res = await fetch(`http://localhost:3001/cliente/${cnpj}`);
+    const cliente = await res.json();
+
+    if (!cliente) {
+      alert("Cliente não encontrado");
+      return;
+    }
+
+    document.getElementById("resultado").style.display = "block";
+
+    document.getElementById("nome").innerText = cliente.nome;
+    document.getElementById("email").innerText = cliente.email;
+
+    const tabela = document.getElementById("tabela");
+    tabela.innerHTML = "";
+
+    cliente.equipamentos.forEach(eq => {
+      tabela.innerHTML += `
+        <tr>
+          <td>${eq.nome}</td>
+          <td>${eq.NS || "-"}</td>
+          <td><span class="status ${eq.status}">${eq.status}</span></td>
+        </tr>
+      `;
+    });
+
+  } catch (err) {
+    console.error(err);
+    alert("Erro ao buscar cliente");
+  }
+}
+
+function trocarAba(event, aba) {
+  document.getElementById("equip").classList.add("hidden");
+  document.getElementById("cliente").classList.add("hidden");
+
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+
+  document.getElementById(aba).classList.remove("hidden");
+  event.target.classList.add("active");
+}
+
+</script>
+
+</body>
+</html>
