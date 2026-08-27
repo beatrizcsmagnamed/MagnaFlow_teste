@@ -54,22 +54,85 @@ db.serialize(() => {
     )
   `);
 
-  db.get("SELECT * FROM funcionarios WHERE email = ?", ["beatrizsonoro@uni9.edu.br"], (err, funcionario) => {
+  const clienteModelo = {
+    nome: "Cliente Modelo MagnaFlow",
+    cnpj: "12345678000195",
+    email: "cliente@magnaflow.com",
+    senha: "cliente123",
+    telefone: "(11) 99999-0000",
+    contato: "Cliente Modelo",
+    cep: "01001-000",
+    numero: "100",
+    bairro: "Centro",
+    cidade: "Sao Paulo",
+    estado: "SP",
+    regiao: "Sudeste",
+  };
+
+  db.get("SELECT id FROM clientes WHERE cnpj = ?", [clienteModelo.cnpj], (err, cliente) => {
+    if (err) {
+      console.error("Erro ao verificar cliente modelo:", err.message);
+      return;
+    }
+
+    if (cliente) return;
+
+    db.run(
+      "INSERT INTO clientes (nome, cnpj, email, senha, telefone, contato, cep, numero, bairro, cidade, estado, regiao) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      Object.values(clienteModelo),
+      function (insertErr) {
+        if (insertErr) {
+          console.error("Erro ao criar cliente modelo:", insertErr.message);
+          return;
+        }
+
+        db.run(
+          "INSERT INTO equipamentos (nome, NS, status, cliente_id) VALUES (?, ?, ?, ?)",
+          ["Prensa Hidraulica Modelo", "MF-0001", "em_dia", this.lastID]
+        );
+        console.log("Cliente modelo criado: 12.345.678/0001-95 / cliente123");
+      }
+    );
+  });
+
+  const emailFuncionario = "beatrizsonoro@magnamed.com.br";
+  const emailFuncionarioAntigo = "beatrizsonoro@uni9.edu.br";
+
+  db.get("SELECT * FROM funcionarios WHERE email = ?", [emailFuncionario], (err, funcionario) => {
     if (err) {
       console.error("Erro ao verificar funcionário padrão:", err.message);
-    } else if (!funcionario) {
-      db.run(
-        "INSERT INTO funcionarios (nome, email, senha, cargo) VALUES (?, ?, ?, ?)",
-        ["Beatriz Sonoro", "beatrizsonoro@uni9.edu.br", "123", "Colaborador"],
-        (insertErr) => {
-          if (insertErr) {
-            console.error("Erro ao inserir funcionário padrão:", insertErr.message);
-          } else {
-            console.log("Funcionário padrão criado: beatrizsonoro@uni9.edu.br / 123");
-          }
-        }
-      );
+      return;
     }
+
+    if (funcionario) return;
+
+    db.run(
+      "UPDATE funcionarios SET email = ? WHERE email = ?",
+      [emailFuncionario, emailFuncionarioAntigo],
+      function (updateErr) {
+        if (updateErr) {
+          console.error("Erro ao atualizar e-mail do funcionário padrão:", updateErr.message);
+          return;
+        }
+
+        if (this.changes > 0) {
+          console.log(`E-mail do funcionário padrão atualizado: ${emailFuncionario}`);
+          return;
+        }
+
+        db.run(
+          "INSERT INTO funcionarios (nome, email, senha, cargo) VALUES (?, ?, ?, ?)",
+          ["Beatriz Sonoro", emailFuncionario, "123", "Colaborador"],
+          (insertErr) => {
+            if (insertErr) {
+              console.error("Erro ao inserir funcionário padrão:", insertErr.message);
+            } else {
+              console.log(`Funcionário padrão criado: ${emailFuncionario} / 123`);
+            }
+          }
+        );
+      }
+    );
   });
 
   db.all("PRAGMA table_info(clientes)", (err, columns) => {
@@ -223,6 +286,28 @@ app.post("/login-funcionario", (req, res) => {
     }
 
     res.json({ message: "Login bem-sucedido", funcionario: { id: funcionario.id, nome: funcionario.nome, email: funcionario.email, cargo: funcionario.cargo } });
+  });
+});
+
+app.post("/login-cliente", (req, res) => {
+  const cnpj = String(req.body.cnpj || "").replace(/\D/g, "");
+  const { senha } = req.body;
+
+  if (!cnpj || !senha) {
+    return res.status(400).json({ erro: "CNPJ e senha são obrigatórios" });
+  }
+
+  db.get("SELECT id, nome, cnpj, email FROM clientes WHERE cnpj = ? AND senha = ?", [cnpj, senha], (err, cliente) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ erro: "Erro interno do servidor" });
+    }
+
+    if (!cliente) {
+      return res.status(401).json({ erro: "CNPJ ou senha inválidos" });
+    }
+
+    res.json({ message: "Login bem-sucedido", cliente });
   });
 });
 

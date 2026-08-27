@@ -157,7 +157,7 @@ const Landing = () => {
             </motion.div>
             <span>•</span>
             <motion.div whileHover={{ color: "rgba(255, 255, 255, 1)" }}>
-              <Link to="/baseinterna" className="hover:text-white transition-colors duration-300">
+              <Link to="/login-funcionario" className="hover:text-white transition-colors duration-300">
                 Área Interna
               </Link>
             </motion.div>
@@ -241,7 +241,7 @@ const Landing = () => {
               >
                 <Link to="/login">
                   <LogIn className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                  Acesso Cliente
+                  Login Cliente
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>

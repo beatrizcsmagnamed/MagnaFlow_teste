@@ -1,6 +1,7 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, BookOpen, Mail, LogOut, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { logout } from "@/lib/auth";
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -12,6 +13,12 @@ const navItems = [
 
 const DashboardNav = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   return (
     <header className="bg-card shadow-card border-b border-border sticky top-0 z-50">
@@ -35,11 +42,9 @@ const DashboardNav = () => {
               </Link>
             </Button>
           ))}
-          <Button asChild variant="ghost" size="sm" className="gap-1.5 text-muted-foreground ml-2">
-            <Link to="/">
-              <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline">Sair</span>
-            </Link>
+          <Button onClick={handleLogout} variant="ghost" size="sm" className="gap-1.5 text-muted-foreground ml-2">
+            <LogOut className="w-4 h-4" />
+            <span className="hidden sm:inline">Sair</span>
           </Button>
         </nav>
       </div>

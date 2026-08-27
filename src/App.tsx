@@ -32,7 +32,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/login-funcionario" element={<LoginFuncionario />} />
             <Route path="/dashboard" element={
-              <ProtectedRoute>
+              <ProtectedRoute authType="client">
                 <Dashboard />
               </ProtectedRoute>
             } />

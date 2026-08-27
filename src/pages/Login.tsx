@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { LogIn, ArrowLeft } from "lucide-react";
@@ -17,12 +17,6 @@ const Login = () => {
 
   const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
 
-  useEffect(() => {
-    if (typeof window !== "undefined" && localStorage.getItem("isLogged") === "true") {
-      navigate(redirectTo, { replace: true });
-    }
-  }, [navigate, redirectTo]);
-
   // ✅ VALIDAÇÃO CNPJ
   const isCnpjValido = (cnpj: string) => {
     const numeros = cnpj.replace(/\D/g, "");
@@ -30,7 +24,7 @@ const Login = () => {
   };
 
   // ✅ ÚNICO HANDLELOGIN
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!isCnpjValido(cnpj)) {
@@ -51,15 +45,35 @@ const Login = () => {
       return;
     }
 
-    // login válido
-    localStorage.setItem("isLogged", "true");
+    try {
+      const response = await fetch("/api/login-cliente", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cnpj, senha: password }),
+      });
 
-    toast({
-      title: "Login realizado!",
-      description: "Bem-vindo ao MagnaFlow."
-    });
+      const data = await response.json();
 
-    navigate(redirectTo);
+      if (!response.ok) {
+        throw new Error(data.erro || "Não foi possível entrar");
+      }
+
+      localStorage.setItem("isLogged", "true");
+      localStorage.setItem("cliente", JSON.stringify(data.cliente));
+
+      toast({
+        title: "Login realizado!",
+        description: "Bem-vindo ao MagnaFlow."
+      });
+
+      navigate(redirectTo);
+    } catch (error) {
+      toast({
+        title: "Falha no login",
+        description: error instanceof Error ? error.message : "Verifique suas credenciais.",
+        variant: "destructive"
+      });
+    }
   };
 
   const formatarCnpj = (value: string) => {
